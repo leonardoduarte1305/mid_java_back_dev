@@ -1,12 +1,13 @@
 package br.dev.leoduarte.service.contas.service;
 
 import br.dev.leoduarte.service.contas.entity.Conta;
+import br.dev.leoduarte.service.contas.entity.Movimento;
 import br.dev.leoduarte.service.contas.mapper.ContasMapper;
 import br.dev.leoduarte.service.contas.repository.ContasRepository;
 import br.dev.leoduarte.service.contas.validations.MovimentacaoValidator;
 import br.dev.leoduarte.service.server.model.ContaCreationRequest;
 import br.dev.leoduarte.service.server.model.ContaCreationResponse;
-import br.dev.leoduarte.service.server.model.Movimentacao;
+import br.dev.leoduarte.service.server.model.MovimentacaoResponse;
 import br.dev.leoduarte.service.server.model.TransferenciaRequest;
 import br.dev.leoduarte.service.server.model.TransferenciaResponse;
 import jakarta.persistence.EntityNotFoundException;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import static br.dev.leoduarte.service.exceptions.ErrorMessages.CONTA_INEXISTENTE;
+import static br.dev.leoduarte.service.exceptions.ErrorMessages.NAO_EXISTEM_MOVIMENTACOES_PARA_A_CONTA_INFORMADA;
 import static java.util.List.of;
 
 @Service
@@ -44,7 +46,7 @@ public class ContasService {
         Conta contaOrigem = getContaByIdOrElseThrow(request.getIdContaOrigem());
         Conta contaDestino = getContaByIdOrElseThrow(request.getIdContaDestino());
 
-        validator.validaTransferencia(contaOrigem, request.getValor());
+        validator.validaTransferencia(contaOrigem, contaDestino, request.getValor());
 
         contaOrigem.debitar(request.getValor(), contaDestino);
         contaDestino.creditar(request.getValor(), contaOrigem);
@@ -60,9 +62,15 @@ public class ContasService {
     }
 
     @Transactional(readOnly = true)
-    public List<Movimentacao> getMovimentacoes(Long id) {
-        // TODO implementar busca de movimentacoes
-        return null;
+    public List<MovimentacaoResponse> getMovimentacoes(Long id) {
+        getContaByIdOrElseThrow(id);
+
+        List<Movimento> output = repository.findMovimentacoesByContaId(id)
+                .orElseThrow(() -> new EntityNotFoundException(NAO_EXISTEM_MOVIMENTACOES_PARA_A_CONTA_INFORMADA.format(id)));
+
+        return output.stream()
+                .map(mapper::toMovimentacaoResponse)
+                .toList();
     }
 
 }

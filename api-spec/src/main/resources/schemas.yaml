@@ -43,16 +43,16 @@ components:
           type: integer
           format: int64
           description: Id da conta de origem
-          x-field-extra-annotation: "@Positive"
+          x-field-extra-annotation: "@Positive @NotNull"
         idContaDestino:
           type: integer
           format: int64
           description: Id da conta de destino
-          x-field-extra-annotation: "@Positive"
+          x-field-extra-annotation: "@Positive @NotNull"
         valor:
           type: number
           description: Valor a ser transferido
-          x-field-extra-annotation: "@Positive"
+          x-field-extra-annotation: "@Positive @NotNull"
       required: [ idContaOrigem, idContaDestino, valor ]
 
     TransferenciaResponse:
@@ -63,7 +63,7 @@ components:
           description: Saldo atual da conta de origem
       required: [ saldoAtual ]
 
-    Movimentacao:
+    MovimentacaoResponse:
       type: object
       properties:
         id:

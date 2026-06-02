@@ -12,8 +12,9 @@ public class MovimentacaoValidator {
 
     private final MovimentacaoValidations validations;
 
-    public void validaTransferencia(Conta contaOrigem, BigDecimal valor) {
+    public void validaTransferencia(Conta contaOrigem, Conta contaDestino, BigDecimal valor) {
         validations.possuiSaldoParaTransferencia(contaOrigem, valor);
+        validations.naoPermiteTransferirParaMesmaConta(contaOrigem.getId(), contaDestino.getId());
     }
 
 }

@@ -37,7 +37,7 @@ public class Movimento {
     private BigDecimal valor;
 
     @Column(name = "data_movimento")
-    private LocalDateTime dataMovimento;
+    private LocalDateTime data;
 
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "conta_origem")

@@ -4,7 +4,7 @@ import br.dev.leoduarte.service.contas.service.ContasService;
 import br.dev.leoduarte.service.server.ContasApi;
 import br.dev.leoduarte.service.server.model.ContaCreationRequest;
 import br.dev.leoduarte.service.server.model.ContaCreationResponse;
-import br.dev.leoduarte.service.server.model.Movimentacao;
+import br.dev.leoduarte.service.server.model.MovimentacaoResponse;
 import br.dev.leoduarte.service.server.model.TransferenciaRequest;
 import br.dev.leoduarte.service.server.model.TransferenciaResponse;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +32,8 @@ public class ContasController implements ContasApi {
     }
 
     @Override
-    public ResponseEntity<List<Movimentacao>> getMovimentacoes(Long id) {
-        List<Movimentacao> output = service.getMovimentacoes(id);
+    public ResponseEntity<List<MovimentacaoResponse>> getMovimentacoes(Long id) {
+        List<MovimentacaoResponse> output = service.getMovimentacoes(id);
         return ResponseEntity.ok(output);
     }
 

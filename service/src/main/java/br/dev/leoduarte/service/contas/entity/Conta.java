@@ -1,5 +1,6 @@
 package br.dev.leoduarte.service.contas.entity;
 
+import br.dev.leoduarte.service.contas.entity.enumx.TipoMovimento;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,33 +39,29 @@ public class Conta {
     @Column(name = "saldo_atual")
     private BigDecimal saldoAtual;
 
-    @OneToMany(mappedBy = "contaDestino", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "contaOrigem", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     private List<Movimento> movimentacoes = new ArrayList<>();
 
-    public void debitar(BigDecimal valor, Conta contaDestino) {
-        Movimento lancamentoContaOrigem = new Movimento();
-
-        lancamentoContaOrigem.setTipo(DEBITO);
-        lancamentoContaOrigem.setValor(valor);
-        lancamentoContaOrigem.setDataMovimento(LocalDateTime.now());
-        lancamentoContaOrigem.setContaOrigem(this);
-        lancamentoContaOrigem.setContaDestino(contaDestino);
-
-        this.movimentacoes.add(lancamentoContaOrigem);
+    public void debitar(BigDecimal valor, Conta contaOrigem) {
+        createMovimento(valor, contaOrigem, DEBITO);
         this.saldoAtual = this.saldoAtual.subtract(valor);
     }
 
     public void creditar(BigDecimal valor, Conta contaOrigem) {
+        createMovimento(valor, contaOrigem, CREDITO);
+        this.saldoAtual = this.saldoAtual.add(valor);
+    }
+
+    private void createMovimento(BigDecimal valor, Conta contaOrigem, TipoMovimento tipoMovimento) {
         Movimento lancamentoContaDestino = new Movimento();
 
-        lancamentoContaDestino.setTipo(CREDITO);
+        lancamentoContaDestino.setTipo(tipoMovimento);
         lancamentoContaDestino.setValor(valor);
-        lancamentoContaDestino.setDataMovimento(LocalDateTime.now());
+        lancamentoContaDestino.setData(LocalDateTime.now());
         lancamentoContaDestino.setContaOrigem(contaOrigem);
         lancamentoContaDestino.setContaDestino(this);
 
         this.movimentacoes.add(lancamentoContaDestino);
-        this.saldoAtual = this.saldoAtual.add(valor);
     }
 
     public boolean possuiSaldoParaTransferir(BigDecimal valor) {
