@@ -1,0 +1,82 @@
+openapi: 3.0.2
+
+info:
+  version: 1.0.0
+  title: Banco Digital UOL
+  contact:
+    email: leonardoduarte1305@gmail.com
+
+tags:
+  - name: Contas
+    description: |
+      Descreve as operações disponíveis para usuários do banco
+
+paths:
+  /contas:
+    post:
+      operationId: createConta
+      description: Cria uma nova conta
+      tags: [ Contas ]
+      requestBody:
+        required: true
+        description: Dados necessários para a criação da conta
+        content:
+          application/json:
+            schema:
+              $ref: './schemas.yaml#/components/schemas/ContaCreationRequest'
+      responses:
+        201:
+          description: Conta criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: './schemas.yaml#/components/schemas/ContaCreationResponse'
+        400:
+          $ref: './responses.yaml#/components/responses/400'
+        500:
+          $ref: './responses.yaml#/components/responses/500'
+
+  /contas/transferir:
+    post:
+      operationId: transferirFundos
+      description: Transferência de fundos entre contas
+      tags: [ Contas ]
+      requestBody:
+        required: true
+        description: Dados para realização de uma transferência
+        content:
+          application/json:
+            schema:
+              $ref: './schemas.yaml#/components/schemas/TransferenciaRequest'
+      responses:
+        200:
+          description: Transferência realizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: './schemas.yaml#/components/schemas/TransferenciaResponse'
+        400:
+          $ref: './responses.yaml#/components/responses/400'
+        500:
+          $ref: './responses.yaml#/components/responses/500'
+
+  /contas/{id}/movimentacoes:
+    get:
+      operationId: getMovimentacoes
+      description: Retorna as movimentações de uma conta
+      tags: [ Contas ]
+      parameters:
+        - $ref: './parameters.yaml#/components/parameters/id'
+      responses:
+        200:
+          description: Movimentações da conta encontrada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: './schemas.yaml#/components/schemas/Movimentacao'
+        404:
+          $ref: './responses.yaml#/components/responses/404'
+        500:
+          $ref: './responses.yaml#/components/responses/500'

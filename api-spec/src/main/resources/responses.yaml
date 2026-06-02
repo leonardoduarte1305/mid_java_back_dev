@@ -1,0 +1,8 @@
+components:
+  responses:
+    400:
+      description: Requisicão com problema.
+    404:
+      description: Recurso não Encontrado.
+    500:
+      description: Erro interno do servidor.

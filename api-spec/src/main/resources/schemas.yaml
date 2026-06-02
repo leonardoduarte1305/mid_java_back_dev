@@ -1,0 +1,84 @@
+components:
+  schemas:
+    ContaCreationRequest:
+      additionalProperties: false
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id da conta
+          x-field-extra-annotation: "@Positive"
+        nome:
+          type: string
+          maxLength: 255
+          description: Nome do correntista
+          x-field-extra-annotation: "@NotNull @NotBlank"
+        saldoInicial:
+          type: number
+          description: Saldo inicial da conta
+          x-field-extra-annotation: "@PositiveOrZero"
+      required: [ id, nome, saldoInicial ]
+
+    ContaCreationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id da conta
+        nome:
+          type: string
+          description: Nome do correntista
+        saldoInicial:
+          type: number
+          description: Saldo inicial da conta
+      required: [ id, nome, saldoInicial ]
+
+    TransferenciaRequest:
+      additionalProperties: false
+      type: object
+      properties:
+        idContaOrigem:
+          type: integer
+          format: int64
+          description: Id da conta de origem
+          x-field-extra-annotation: "@Positive"
+        idContaDestino:
+          type: integer
+          format: int64
+          description: Id da conta de destino
+          x-field-extra-annotation: "@Positive"
+        valor:
+          type: number
+          description: Valor a ser transferido
+          x-field-extra-annotation: "@Positive"
+      required: [ idContaOrigem, idContaDestino, valor ]
+
+    TransferenciaResponse:
+      type: object
+      properties:
+        saldoAtual:
+          type: number
+          description: Saldo atual da conta de origem
+      required: [ saldoAtual ]
+
+    Movimentacao:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: id único deste registro
+        data:
+          type: string
+          format: date
+        tipo:
+          $ref: '#/components/schemas/TipoMovimentacao'
+        valor:
+          type: number
+      required: [ id, data, valor ]
+
+    TipoMovimentacao:
+      type: string
+      enum: [ DEBITO, CREDITO ]
