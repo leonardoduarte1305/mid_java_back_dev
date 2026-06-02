@@ -1,6 +1,7 @@
 package br.dev.leoduarte.service.contas.service;
 
 import br.dev.leoduarte.service.server.model.ContaCreationRequest;
+import br.dev.leoduarte.service.server.model.TransferenciaRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,9 @@ import org.springframework.test.web.servlet.RequestBuilder;
 
 import java.math.BigDecimal;
 
+import static br.dev.leoduarte.service.exceptions.ErrorMessages.CONTA_NAO_POSSUI_SALDO_PARA_TRANSFERENCIA;
 import static br.dev.leoduarte.service.server.ContasApi.PATH_CREATE_CONTA;
+import static br.dev.leoduarte.service.server.ContasApi.PATH_TRANSFERIR_FUNDOS;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,6 +65,57 @@ class ContasServiceIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$[0].campo").value("saldoInicial"))
                 .andExpect(jsonPath("$[0].erro").value("must be greater than or equal to 0"));
+    }
+
+    @Test
+    @DisplayName("Realiza transferência corretamente")
+    void realizaTransferenciaCorretamente() throws Exception {
+        // Cria a conta de origem
+        ContaCreationRequest contaOrigem = createContaValida(1L, "Conta de Origem", new BigDecimal("2000.0"));
+        postCriaConta(contaOrigem);
+
+        // Cria a conta de destino
+        ContaCreationRequest contaDestino = createContaValida(2L, "Conta de Destino", new BigDecimal("2000.0"));
+        postCriaConta(contaDestino);
+
+        var transferenciaRequest = new TransferenciaRequest(1L, 2L, new BigDecimal("500.0"));
+
+        mockMvc.perform(
+                        post(PATH_TRANSFERIR_FUNDOS)
+                                .contentType("application/json")
+                                .content(objectMapper.writeValueAsString(transferenciaRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saldoAtual").value(new BigDecimal("1500.0")));
+    }
+
+    @Test
+    @DisplayName("Não deve transferir se saldo insuficiente")
+    void deveLancarExceptionQuandoSaldoInsuficiente() throws Exception {
+        // Cria a conta de origem
+        ContaCreationRequest contaOrigem = createContaValida(1L, "Conta de Origem", new BigDecimal("50.0"));
+        postCriaConta(contaOrigem);
+
+        // Cria a conta de destino
+        ContaCreationRequest contaDestino = createContaValida(2L, "Conta de Destino", new BigDecimal("2000.0"));
+        postCriaConta(contaDestino);
+
+        var transferenciaRequest = new TransferenciaRequest(1L, 2L, new BigDecimal("500.0"));
+
+        mockMvc.perform(
+                        post(PATH_TRANSFERIR_FUNDOS)
+                                .contentType("application/json")
+                                .content(objectMapper.writeValueAsString(transferenciaRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$").value(CONTA_NAO_POSSUI_SALDO_PARA_TRANSFERENCIA.format(1L)));
+
+    }
+
+    private void postCriaConta(ContaCreationRequest contaOrigem) throws Exception {
+        mockMvc.perform(post(PATH_CREATE_CONTA)
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(contaOrigem)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.saldoInicial").value(contaOrigem.getSaldoInicial()));
     }
 
     private ContaCreationRequest createContaValida(long id, String nome, BigDecimal saldoInicial) {

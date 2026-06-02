@@ -3,16 +3,22 @@ package br.dev.leoduarte.service.contas.service;
 import br.dev.leoduarte.service.contas.entity.Conta;
 import br.dev.leoduarte.service.contas.mapper.ContasMapper;
 import br.dev.leoduarte.service.contas.repository.ContasRepository;
+import br.dev.leoduarte.service.contas.validations.MovimentacaoValidator;
 import br.dev.leoduarte.service.server.model.ContaCreationRequest;
 import br.dev.leoduarte.service.server.model.ContaCreationResponse;
 import br.dev.leoduarte.service.server.model.Movimentacao;
 import br.dev.leoduarte.service.server.model.TransferenciaRequest;
 import br.dev.leoduarte.service.server.model.TransferenciaResponse;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static br.dev.leoduarte.service.exceptions.ErrorMessages.CONTA_INEXISTENTE;
+import static java.util.List.of;
 
 @Service
 @RequiredArgsConstructor
@@ -22,17 +28,35 @@ public class ContasService {
 
     private final ContasRepository repository;
 
+    private final MovimentacaoValidator validator;
+
     @Transactional
     public ContaCreationResponse createConta(ContaCreationRequest request) {
         Conta novaConta = mapper.toEntity(request);
-        repository.save(novaConta);
+
+        // Como é usado @PrePersist para derivar o saldoAtual do saldoInicial recebido foi necessário para a devida persistencia
+        repository.saveAndFlush(novaConta);
         return mapper.toResponse(novaConta);
     }
 
     @Transactional
     public TransferenciaResponse transferirFundos(TransferenciaRequest request) {
-        // TODO implementar tranferencia de fundos
-        return null;
+        Conta contaOrigem = getContaByIdOrElseThrow(request.getIdContaOrigem());
+        Conta contaDestino = getContaByIdOrElseThrow(request.getIdContaDestino());
+
+        validator.validaTransferencia(contaOrigem, request.getValor());
+
+        contaOrigem.debitar(request.getValor(), contaDestino);
+        contaDestino.creditar(request.getValor(), contaOrigem);
+
+        repository.saveAll(of(contaOrigem, contaDestino));
+
+        return new TransferenciaResponse(contaOrigem.getSaldoAtual());
+    }
+
+    private Conta getContaByIdOrElseThrow(@Positive Long idConta) {
+        return repository.findById(idConta)
+                .orElseThrow(() -> new EntityNotFoundException(CONTA_INEXISTENTE.format(idConta)));
     }
 
     @Transactional(readOnly = true)
