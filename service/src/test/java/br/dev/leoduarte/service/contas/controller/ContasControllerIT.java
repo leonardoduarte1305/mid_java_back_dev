@@ -1,10 +1,12 @@
-package br.dev.leoduarte.service.contas.service;
+package br.dev.leoduarte.service.contas.controller;
 
 import br.dev.leoduarte.service.server.model.ContaCreationRequest;
 import br.dev.leoduarte.service.server.model.TransferenciaRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,13 +18,15 @@ import java.math.BigDecimal;
 import static br.dev.leoduarte.service.exceptions.ErrorMessages.CONTA_NAO_POSSUI_SALDO_PARA_TRANSFERENCIA;
 import static br.dev.leoduarte.service.server.ContasApi.PATH_CREATE_CONTA;
 import static br.dev.leoduarte.service.server.ContasApi.PATH_TRANSFERIR_FUNDOS;
+import static java.lang.Double.parseDouble;
+import static java.math.BigDecimal.valueOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class ContasServiceIT {
+class ContasControllerIT {
 
     @Autowired
     private MockMvc mockMvc;
@@ -30,12 +34,13 @@ class ContasServiceIT {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Test
-    @DisplayName("Criação de conta retorna 201")
-    void criaContaCorretamente() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "0.0", "999.99", "1000.0"})
+    @DisplayName("Criação de conta com saldos >= 0 retornam 201")
+    void criaContaCorretamenteComSaldosPermitidos(String valor) throws Exception {
         long id = 1L;
         String nome = "Conta com saldo positivo";
-        BigDecimal saldoInicial = new BigDecimal("999.05");
+        BigDecimal saldoInicial = valueOf(parseDouble(valor));
         ContaCreationRequest contaRequest = createContaValida(id, nome, saldoInicial);
 
         RequestBuilder request = post(PATH_CREATE_CONTA)
@@ -118,7 +123,7 @@ class ContasServiceIT {
                 .andExpect(jsonPath("$.saldoInicial").value(contaOrigem.getSaldoInicial()));
     }
 
-    private ContaCreationRequest createContaValida(long id, String nome, BigDecimal saldoInicial) {
+    private ContaCreationRequest createContaValida(Long id, String nome, BigDecimal saldoInicial) {
         ContaCreationRequest contaRequest = new ContaCreationRequest();
         contaRequest.setId(id);
         contaRequest.setNome(nome);
