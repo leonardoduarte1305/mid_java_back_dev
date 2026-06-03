@@ -49,4 +49,7 @@ e client-side são facilitadas e evita-se erros de sintaxe e descasamento de atr
 * Testes de integração e testes unitários podem ser encontrados em: [Testes](service/src/test/java/br/dev/leoduarte/service)
 * Para o envio de notificações foi utilizado um ApplicationEventPublisher que após a efetivação da transferencia de fundos
 (após o commit da transação) dispara um evento de notificação para as partes interessadas, duas notificações são printadas
-no log da aplicação. Em um cenário real utilizaríamos Kafka ou RabbitMQ dependendo do cenário. 
+no log da aplicação. Em um cenário real utilizaríamos Kafka ou RabbitMQ dependendo do cenário.
+
+### Por motivos desconhecidos os exemplos que deveriam aparecer no swagger-ui não apareceram, por este motivo estou deixando uma collection do postman para facilitar o acesso.
+Collection: [collection](Compass_UOL.postman_collection.json)

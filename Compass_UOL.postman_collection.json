@@ -1,0 +1,211 @@
+{
+  "info": {
+    "_postman_id": "1c5b666b-b654-4fce-b130-f03b5ebc4051",
+    "name": "Compass_UOL",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "12600419"
+  },
+  "item": [
+    {
+      "name": "Create conta 1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\": 1,\n    \"nome\": \"Conta numero 1\",\n    \"saldoInicial\": 2000.0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/contas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create conta 2",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\": 2,\n    \"nome\": \"Conta numero 2\",\n    \"saldoInicial\": 500.99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/contas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Transferir 1 -> 2",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"idContaOrigem\": 1,\n    \"idContaDestino\": 2,\n    \"valor\": 500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/contas/transferir",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas",
+            "transferir"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Transferir 2 -> 1",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"idContaOrigem\": 2,\n    \"idContaDestino\": 1,\n    \"valor\": 120.55\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/contas/transferir",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas",
+            "transferir"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Transferir 2 -> 1 2a transferencia",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"idContaOrigem\": 2,\n    \"idContaDestino\": 1,\n    \"valor\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/contas/transferir",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas",
+            "transferir"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get transacoes 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/contas/1/movimentacoes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas",
+            "1",
+            "movimentacoes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get transacoes 2",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\": 2,\n    \"nome\": \"Conta numero 2\",\n    \"saldoInicial\": 500.99\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/contas/2/movimentacoes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "contas",
+            "2",
+            "movimentacoes"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
