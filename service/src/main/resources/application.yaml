@@ -8,7 +8,7 @@ spring:
     password:
     driverClassName: org.h2.Driver
   jpa:
-    database: mysql
+    open-in-view: false
     hibernate:
       ddl-auto: create-drop
     properties:

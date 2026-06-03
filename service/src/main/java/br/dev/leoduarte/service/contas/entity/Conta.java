@@ -8,6 +8,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -41,6 +42,9 @@ public class Conta {
 
     @OneToMany(mappedBy = "contaOrigem", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     private List<Movimento> movimentacoes = new ArrayList<>();
+
+    @Version
+    private Long version;
 
     public void debitar(BigDecimal valor, Conta contaOrigem) {
         createMovimento(valor, contaOrigem, DEBITO);

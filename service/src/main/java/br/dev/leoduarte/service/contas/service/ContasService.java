@@ -4,6 +4,7 @@ import br.dev.leoduarte.service.contas.entity.Conta;
 import br.dev.leoduarte.service.contas.entity.Movimento;
 import br.dev.leoduarte.service.contas.mapper.ContasMapper;
 import br.dev.leoduarte.service.contas.repository.ContasRepository;
+import br.dev.leoduarte.service.contas.service.eventobjects.TransferenciaRealizadaNotificationEvent;
 import br.dev.leoduarte.service.contas.validations.MovimentacaoValidator;
 import br.dev.leoduarte.service.server.model.ContaCreationRequest;
 import br.dev.leoduarte.service.server.model.ContaCreationResponse;
@@ -13,9 +14,11 @@ import br.dev.leoduarte.service.server.model.TransferenciaResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static br.dev.leoduarte.service.exceptions.ErrorMessages.CONTA_INEXISTENTE;
@@ -31,6 +34,8 @@ public class ContasService {
     private final ContasRepository repository;
 
     private final MovimentacaoValidator validator;
+
+    private final ApplicationEventPublisher publisher;
 
     @Transactional
     public ContaCreationResponse createConta(ContaCreationRequest request) {
@@ -53,8 +58,15 @@ public class ContasService {
 
         repository.saveAll(of(contaOrigem, contaDestino));
 
+        publisher.publishEvent(getTransferenciaRealizadaEvent(contaOrigem, contaDestino, request.getValor()));
+
         return new TransferenciaResponse(contaOrigem.getSaldoAtual());
     }
+
+    private TransferenciaRealizadaNotificationEvent getTransferenciaRealizadaEvent(Conta contaOrigem, Conta contaDestino, BigDecimal valor) {
+        return new TransferenciaRealizadaNotificationEvent(contaOrigem.getNome(), valor, contaDestino.getNome());
+    }
+
 
     private Conta getContaByIdOrElseThrow(@Positive Long idConta) {
         return repository.findById(idConta)
