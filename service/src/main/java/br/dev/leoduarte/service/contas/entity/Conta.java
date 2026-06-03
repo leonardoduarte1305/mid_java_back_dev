@@ -40,7 +40,7 @@ public class Conta {
     @Column(name = "saldo_atual")
     private BigDecimal saldoAtual;
 
-    @OneToMany(mappedBy = "contaOrigem", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "contaOrigem", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Movimento> movimentacoes = new ArrayList<>();
 
     @Version

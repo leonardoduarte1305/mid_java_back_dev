@@ -24,6 +24,10 @@ paths:
           application/json:
             schema:
               $ref: './schemas.yaml#/components/schemas/ContaCreationRequest'
+            example:
+              id: 1
+              nome: Conta numero 1
+              saldoInicial: 2000
       responses:
         201:
           description: Conta criada com sucesso
@@ -48,6 +52,10 @@ paths:
           application/json:
             schema:
               $ref: './schemas.yaml#/components/schemas/TransferenciaRequest'
+            example:
+              idContaOrigem: 1
+              idContaDestino: 2
+              valor: 500
       responses:
         200:
           description: Transferência realizada com sucesso

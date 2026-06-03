@@ -41,8 +41,7 @@ public class ContasService {
     public ContaCreationResponse createConta(ContaCreationRequest request) {
         Conta novaConta = mapper.toEntity(request);
 
-        // Como é usado @PrePersist para derivar o saldoAtual do saldoInicial recebido foi necessário para a devida persistencia
-        repository.saveAndFlush(novaConta);
+        repository.save(novaConta);
         return mapper.toResponse(novaConta);
     }
 
