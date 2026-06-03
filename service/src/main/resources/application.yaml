@@ -21,3 +21,12 @@ spring:
     console:
       path: /h2-console
       enabled: true
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+    version: openapi_3_0
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    url: /api-docs

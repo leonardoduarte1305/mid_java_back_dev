@@ -8,16 +8,19 @@ components:
           type: integer
           format: int64
           description: Id da conta
-          x-field-extra-annotation: "@Positive"
+          x-field-extra-annotation: "@Positive @NotNull"
+          example: 1
         nome:
           type: string
           maxLength: 255
+          example: "Sheldon Cooper"
           description: Nome do correntista
           x-field-extra-annotation: "@NotNull @NotBlank"
         saldoInicial:
           type: number
+          example: 1000.0
           description: Saldo inicial da conta
-          x-field-extra-annotation: "@PositiveOrZero"
+          x-field-extra-annotation: "@PositiveOrZero @NotNull"
       required: [ id, nome, saldoInicial ]
 
     ContaCreationResponse:
@@ -27,8 +30,10 @@ components:
           type: integer
           format: int64
           description: Id da conta
+          example: 1
         nome:
           type: string
+          example: "Leonard Hofstadter"
           description: Nome do correntista
         saldoInicial:
           type: number
@@ -42,15 +47,18 @@ components:
         idContaOrigem:
           type: integer
           format: int64
+          example: 1
           description: Id da conta de origem
           x-field-extra-annotation: "@Positive @NotNull"
         idContaDestino:
           type: integer
           format: int64
+          example: 2
           description: Id da conta de destino
           x-field-extra-annotation: "@Positive @NotNull"
         valor:
           type: number
+          example: 100.0
           description: Valor a ser transferido
           x-field-extra-annotation: "@Positive @NotNull"
       required: [ idContaOrigem, idContaDestino, valor ]
@@ -60,6 +68,7 @@ components:
       properties:
         saldoAtual:
           type: number
+          example: 900.0
           description: Saldo atual da conta de origem
       required: [ saldoAtual ]
 
@@ -69,14 +78,18 @@ components:
         id:
           type: integer
           format: int64
+          example: 2
           description: id único deste registro
         data:
           type: string
           format: date
+          example: "2026-06-03"
         tipo:
+          example: "DEBITO"
           $ref: '#/components/schemas/TipoMovimentacao'
         valor:
           type: number
+          example: 100.0
       required: [ id, data, valor ]
 
     TipoMovimentacao:
